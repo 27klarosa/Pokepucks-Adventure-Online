@@ -400,6 +400,9 @@ function updateMap() {
 //click event listeners for markers
 markers.forEach((marker, index) => {
   marker.addEventListener("click", () => {
+    //if player location is not completed, do not allow them to move to the next location
+    
+
     player.currentLocation = locations[index];
     playerMarker.style.top = locations[index].x + "%";
     playerMarker.style.left = locations[index].y + "%";

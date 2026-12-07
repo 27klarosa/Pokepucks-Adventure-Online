@@ -2,7 +2,8 @@
   <div id="center-box" class="center-box">
     <div class="map-column" role="dialog" aria-modal="false" aria-label="Expanded adventure map">
       <div class="map-toolbar">
-        <button id="map-zoom" class="map-zoom" type="button" aria-pressed="false" aria-controls="map" aria-haspopup="dialog">
+        <button id="map-zoom" class="map-zoom" type="button" aria-pressed="false" aria-controls="map"
+          aria-haspopup="dialog">
           <span class="map-zoom-icon" aria-hidden="true">+</span>
           <span class="map-zoom-label">Zoom in</span>
         </button>
@@ -10,21 +11,31 @@
       <div id="map" class="map">
         <img src="/img/early-map-concept.png" id="map-img" class="map-img" alt="Adventure region map">
         <img src="/img/map1024_1.png" id="map-overlay" class="map-overlay" alt="">
+        <img src="img/images.jpg" id="map-img" class="map-img">
+        <img src="img/map1024_1.png" id="map-overlay" class="map-overlay">
+        <div id="player" class="player-marker"></div>
       </div>
     </div>
     <div id="side-panel" class="side-panel">Side Panel</div>
   </div>
   <div id="bottom-panel" class="bottom-panel slammers" data-sprite-api="<%= features.api ? 'true' : 'false' %>">
-    <% slammers.forEach((slammer) => { %>
+    <% slammers.forEach((slammer)=> { %>
       <div class="slammer-slot<%= slammer.unlocked ? '' : ' slammer-card--locked' %>">
-        <div class="slammer-name"><%= slammer.unlocked ? slammer.name.toUpperCase() : '???' %></div>
-          <div class="image-cont <%= slammer.name %>">
-            <img data-pokemon-name="<%= slammer.name.toLowerCase() %>" data-unlocked="<%= slammer.unlocked %>" class="pokemon-thumbnail<%= slammer.unlocked ? '' : ' pokemon-thumbnail--locked' %>" alt="<%= slammer.name %>" loading="lazy" decoding="async">
-          </div>
-        <div class="weight"><%= slammer.weight === "heavy" ? "•••" : slammer.weight === "light" ? "•" : "••" %></div>
+        <div class="slammer-name">
+          <%= slammer.unlocked ? slammer.name.toUpperCase() : '???' %>
+        </div>
+        <div class="image-cont <%= slammer.name %>">
+          <img data-pokemon-name="<%= slammer.name.toLowerCase() %>" data-unlocked="<%= slammer.unlocked %>"
+            class="pokemon-thumbnail<%= slammer.unlocked ? '' : ' pokemon-thumbnail--locked' %>"
+            alt="<%= slammer.name %>" loading="lazy" decoding="async">
+        </div>
+        <div class="weight">
+          <%= slammer.weight==="heavy" ? "•••" : slammer.weight==="light" ? "•" : "••" %>
+        </div>
       </div>
-    <% }) %>
+      <% }) %>
   </div>
 </section>
 <script src="/js/profile.js" defer></script>
 <script src="/js/adventure.js" defer></script>
+<script src="js/path.js"></script>
