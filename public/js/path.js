@@ -6,7 +6,7 @@ const locations = [
     y: 22,
     completed: false, //red or green
     unlocked: true, //for progression
-    visible: true, //for flying to locations
+    visible: true, //for if the player can see it on the map
   },
   {
     name: "Route 1",
@@ -26,24 +26,24 @@ const locations = [
   },
   {
     name: "Route 2",
-    x: 1,
-    y: 1,
+    x: 50,
+    y: 17,
     completed: false,
     visible: false,
     unlocked: false,
   },
   {
     name: "Viridian Forest",
-    x: 1,
-    y: 1,
+    x: 35,
+    y: 20,
     completed: false,
     visible: false,
     unlocked: false,
   },
   {
     name: "Pewter City",
-    x: 1,
-    y: 1,
+    x: 15,
+    y: 23,
     completed: false,
     visible: false,
     unlocked: false,
@@ -347,6 +347,7 @@ const playerMarker = document.getElementById("player");
 playerMarker.style.top = player.currentLocation.x + "%";
 playerMarker.style.left = player.currentLocation.y + "%";
 
+//markers for each location
 const markers = locations.map((location, index) => {
   const markerId = `map-marker-${index + 1}`;
   let marker = document.getElementById(markerId);
@@ -370,49 +371,49 @@ const markers = locations.map((location, index) => {
   return marker;
 });
 
-//if each location is locked make it hidden, if unlocked show it, if completed make it green, if not completed make it red
-//✓ 
-setInterval(() => {
+//loop through locations and update their visibility and marker styles based on the player's current location
+function updateMap() {
+  const currentIndex = locations.indexOf(player.currentLocation);
+
   for (let i = 0; i < locations.length; i++) {
     const location = locations[i];
     const marker = markers[i];
-    if (!location.unlocked) {
-      marker.style.display = "none";
-    } else {
-      marker.style.display = "block";
-    }
+    const nearby = Math.abs(i - currentIndex) <= 1;
+
+    location.visible = nearby;
+    marker.style.display = nearby ? "block" : "none";
+
     if (location.completed) {
       marker.style.background = "green";
       marker.innerHTML = "✓";
-      //next location unlocked
+
       if (i + 1 < locations.length) {
         locations[i + 1].unlocked = true;
-        locations[i + 1].visible = true;
       }
     } else {
       marker.style.background = "red";
       marker.innerHTML = "!";
     }
   }
-}, 200);
+}
 
-//completion key bind
-document.addEventListener("keydown", (event) => {
-  if (event.key === "c") {
-    player.currentLocation.completed = true;
-    console.log(player.currentLocation.name + " completed");
-  }
-});
-
-//when you click on a location, it should move the player marker to that location
+//click event listeners for markers
 markers.forEach((marker, index) => {
   marker.addEventListener("click", () => {
     player.currentLocation = locations[index];
     playerMarker.style.top = locations[index].x + "%";
     playerMarker.style.left = locations[index].y + "%";
+    document.getElementById("side-panel").innerHTML = `<h2>${locations[index].name}</h2>`;
+    updateMap();
   });
 });
 
-//need to make sure you can only see nearby places
+//completion 
+document.addEventListener("keydown", (event) => {
+  if (event.key === "c") {
+    player.currentLocation.completed = true;
+    updateMap();
+  }
+});
 
-//other players markers, need sockets basically
+updateMap();
