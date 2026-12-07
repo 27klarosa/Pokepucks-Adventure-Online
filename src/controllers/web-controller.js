@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+
+const slammerData = JSON.parse(readFileSync(new URL('../slammers.json', import.meta.url), 'utf8'));
+
 export function createWebController(container) {
   return {
     home(req, res) {
@@ -30,6 +34,7 @@ export function createWebController(container) {
         title: 'Teacher',
         socketEnabled: container.config.features.socketIo,
         players,
+        slammers: slammerData.slammers,
       });
     }
   };
