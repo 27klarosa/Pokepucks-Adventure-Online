@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { ValidationError } from '#errors';
 
 const slammerData = JSON.parse(readFileSync(new URL('../slammers.json', import.meta.url), 'utf8'));
 
@@ -38,6 +39,12 @@ export function createWebController(container) {
         players,
         slammers: slammerData.slammers,
       });
-    }
+    },
+    async addSlammer(req, res) {
+      const { slammerName } = req.body;
+
+      await container.slammers.insertSlammer(userId, slammerName);
+      res.redirect('/teacher');
+    },
   };
 }
