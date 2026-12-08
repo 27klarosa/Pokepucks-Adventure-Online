@@ -19,6 +19,8 @@ export function createWebController(container) {
     adventure(req, res) {
       res.render('pages/adventure', {
         title: 'Adventure',
+        pageStylesheet: '/css/profile.css',
+        slammers: slammerData.slammers,
         features: container.config.features,
       });
     },
