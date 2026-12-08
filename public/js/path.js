@@ -363,9 +363,15 @@ const markers = locations.map((location, index) => {
   marker.style.left = location.y + "%";
   marker.addEventListener("click", () => {
     console.log(location.name + " clicked");
-    player.currentLocation = location;
-    playerMarker.style.top = location.x + "%";
-    playerMarker.style.left = location.y + "%";
+    if (location.unlocked) {
+      player.currentLocation = location;
+      playerMarker.style.top = location.x + "%";
+      playerMarker.style.left = location.y + "%";
+    }
+    else {
+      alert("This location is locked. Complete the previous location first.");
+    }
+
   });
 
   return marker;
@@ -401,7 +407,7 @@ function updateMap() {
 markers.forEach((marker, index) => {
   marker.addEventListener("click", () => {
     //if player location is not completed, do not allow them to move to the next location
-    
+
 
     player.currentLocation = locations[index];
     playerMarker.style.top = locations[index].x + "%";
