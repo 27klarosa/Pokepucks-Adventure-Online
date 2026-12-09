@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const teacherPlayerParamsSchema = z.object({
-    userID: z.uuid(),
+    userId: z.uuid(),
 });
 
 export const addSlammerSchema = z.object({

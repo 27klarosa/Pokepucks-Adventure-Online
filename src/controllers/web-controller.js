@@ -42,7 +42,13 @@ export function createWebController(container) {
     },
     async addSlammer(req, res) {
       const { slammerName } = req.body;
+      const { userId } = req.params;
 
+      const isKnownSlammer = slammerData.slammers.some((slammer) => slammer.name === slammerName,);
+      if (!isKnownSlammer) {
+        throw new ValidationError(`Unknown slammer`);
+      }
+      
       await container.slammers.insertSlammer(userId, slammerName);
       res.redirect('/teacher');
     },
