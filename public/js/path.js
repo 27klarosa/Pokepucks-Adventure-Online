@@ -347,6 +347,7 @@ const playerMarker = document.getElementById("player");
 playerMarker.style.top = player.currentLocation.x + "%";
 playerMarker.style.left = player.currentLocation.y + "%";
 
+
 //markers for each location
 const markers = locations.map((location, index) => {
   const markerId = `map-marker-${index + 1}`;
@@ -369,7 +370,7 @@ const markers = locations.map((location, index) => {
       playerMarker.style.left = location.y + "%";
     }
     else {
-      alert("This location is locked. Complete the previous location first.");
+      return
     }
 
   });
@@ -406,13 +407,17 @@ function updateMap() {
 //click event listeners for markers
 markers.forEach((marker, index) => {
   marker.addEventListener("click", () => {
-    //if player location is not completed, do not allow them to move to the next location
-
+    //if the current player location is not completed, do not allow them to move to the next location
+    
+    if (!locations[index].completed) {
+      alert("This location is not completed yet.");
+      return;
+    }
 
     player.currentLocation = locations[index];
     playerMarker.style.top = locations[index].x + "%";
     playerMarker.style.left = locations[index].y + "%";
-    document.getElementById("side-panel").innerHTML = `<h2>${locations[index].name}</h2>`;
+    document.getElementById("location-title").innerHTML = `<h2>${locations[index].name}</h2>`;
     updateMap();
   });
 });
