@@ -140,3 +140,12 @@ export function createAuditRepository(db) {
     },
   };
 }
+
+export function createSlammerRepository(db) {
+  const knex = db.knex;
+  return {
+    async insertSlammer(userId, slammerName, trx = knex) {
+      await trx('slammers').insert({ user_id: userId, slammer_name: slammerName }).onConflict(['user_id', 'slammer_name']).ignore();
+    }
+  };
+}
