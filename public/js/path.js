@@ -31,6 +31,7 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    //cut to Pewter city
   },
   {
     name: "Viridian Forest",
@@ -39,6 +40,7 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    //dig to diglets cave, then vermillion city
   },
   {
     name: "Pewter City",
@@ -79,6 +81,14 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    //shows route 5, 9, and 24
+    connection: [
+      { to: "Route 5", after: "Saffron City" },
+      { to: "Route 9",  after: "Route 10" },
+      { to: "Route 24", after: "Route 25" },
+      //players previous location is before and afters will just be connecters
+      //make connections
+    ]
   },
   {
     name: "Route 24",
@@ -143,6 +153,7 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    //rocktunnel
   },
   {
     name: "Rock Tunnel",
