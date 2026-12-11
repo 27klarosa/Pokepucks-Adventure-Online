@@ -18,9 +18,6 @@
     </div>
     <div id="side-panel" class="side-panel">
       <div class="side-panel-default">
-        <div id="location">
-          <h2 id="location-title"></h2>
-        </div>
         <button id="poke-mart" class="poke-mart-button" type="button" aria-controls="poke-mart-content" aria-expanded="false">
           Open Poké Mart
         </button>
@@ -29,6 +26,7 @@
         <h2>Poké Mart</h2>
         <p>Welcome to the Poké Mart! Here you can buy items to help you on your adventure.</p>
         <button id="close-poke-mart" class="poke-mart-button" type="button">Close</button>
+        <button id="view-cart-button" class="poke-mart-button" type="button">View Cart</button>
         <div id="item-listings"></div>
       </div>
     </div>
@@ -36,15 +34,20 @@
   <div id="bottom-panel" class="bottom-panel slammers" data-sprite-api="<%= features.api ? 'true' : 'false' %>">
     <% slammers.forEach((slammer)=> { %>
       <div class="slammer-slot<%= slammer.unlocked ? '' : ' slammer-card--locked' %>">
-        <div class="slammer-name"><%= slammer.unlocked ? slammer.name.toUpperCase() : '???' %></div>
-          <div class="image-cont <%= slammer.name %>">
-            <img data-pokemon-name="<%= slammer.name.toLowerCase() %>" data-unlocked="<%= slammer.unlocked %>" class="pokemon-thumbnail<%= slammer.unlocked ? '' : ' pokemon-thumbnail--locked' %>" alt="<%= slammer.name %>" loading="lazy" decoding="async">
-          </div>
-        <div class="weight" aria-label="Poké Ball strength <%= slammer.strength %>"><%= '•'.repeat(slammer.strength) %></div>
+        <div class="slammer-name">
+          <%= slammer.unlocked ? slammer.name.toUpperCase() : '???' %>
+        </div>
+        <div class="image-cont <%= slammer.name %>">
+          <img data-pokemon-name="<%= slammer.name.toLowerCase() %>" data-unlocked="<%= slammer.unlocked %>"
+            class="pokemon-thumbnail<%= slammer.unlocked ? '' : ' pokemon-thumbnail--locked' %>"
+            alt="<%= slammer.name %>" loading="lazy" decoding="async">
+        </div>
+        <div class="weight">
+          <%= slammer.weight==="heavy" ? "•••" : slammer.weight==="light" ? "•" : "••" %>
+        </div>
       </div>
       <% }) %>
   </div>
 </section>
 <script src="/js/profile.js" defer></script>
 <script src="/js/adventure.js" defer></script>
-<script src="js/path.js"></script>

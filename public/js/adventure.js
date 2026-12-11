@@ -46,6 +46,8 @@
     });
 })();
 
+let shoppingCart = {};
+
 (function () {
     const sidePanel = document.getElementById('side-panel');
     const pokeMartButton = document.getElementById('poke-mart');
@@ -62,17 +64,107 @@
     }
 
     const closeButton = martContent.querySelector('#close-poke-mart');
+    const viewCartButton = martContent.querySelector('#view-cart-button');
+
+    viewCartButton.addEventListener('click', function () {
+        // <div id="cart-contents" class="cart-contents" hidden>
+        //   <h3>Shopping Cart</h3>
+        //   <ul id="cart-items"></ul>
+        //   <p id="cart-total">Total: $0</p>
+        //   <button id="checkout-button" class="poke-mart-button" type="button">Checkout</button>
+        // </div>
+
+        const mask = document.createElement('div');
+        mask.id = 'item-listing-window-mask';
+        mask.addEventListener('click', () => {
+            document.getElementById('cart-contents').remove();
+            mask.remove();
+        });
+        document.body.appendChild(mask);
+
+        let cartContents = document.createElement('div');
+        cartContents.id = 'cart-contents';
+        cartContents.classList.add('cart-contents');
+
+        let cartTitle = document.createElement('h3');
+        cartTitle.textContent = 'Shopping Cart';
+        cartContents.appendChild(cartTitle);
+
+        let cartItemsList = document.createElement('ul');
+        cartItemsList.id = 'cart-items';
+        Object.keys(shoppingCart).forEach(item => {
+            let listItem = document.createElement('li');
+            listItem.textContent = `${item}: ${shoppingCart[item]}`;
+            cartItemsList.appendChild(listItem);
+        });
+        cartContents.appendChild(cartItemsList);
+
+        let cartTotal = document.createElement('p');
+        let totalCost = 0;
+        Object.keys(shoppingCart).forEach(item => {
+            const listing = marketListings.find(listing => listing.name === item);
+            if (listing) {
+                totalCost += shoppingCart[item] * listing.cost;
+            }
+        });
+        cartTotal.id = 'cart-total';
+        cartTotal.textContent = `Total Cost: ${totalCost} coins`;
+        cartContents.appendChild(cartTotal);
+
+        let checkoutButton = document.createElement('button');
+        checkoutButton.id = 'checkout-button';
+        checkoutButton.classList.add('poke-mart-button');
+        checkoutButton.type = 'button';
+        checkoutButton.textContent = 'Checkout';
+
+        checkoutButton.addEventListener('click', function () {
+            if (Object.keys(shoppingCart).length === 0) {
+                alert('Your cart is empty. Please add items to your cart before checking out.');
+                return;
+            }
+
+            Object.keys(shoppingCart).forEach(item => {
+                // Process each item in the shopping cart
+                marketListings.find(listing => {
+                    if (listing.name === item) {
+                        const quantity = shoppingCart[item];
+                        alert(`You have purchased ${quantity} ${item}(s) for a total of ${quantity * listing.cost} coins.`);
+                        document.getElementById('cart-contents').remove();
+                        mask.remove();
+                    }
+                });
+            });
+
+            shoppingCart = {};
+        });
+
+        cartContents.appendChild(checkoutButton);
+
+        document.body.appendChild(cartContents);
+    });
 
     function setMartOpen(open) {
-        defaultContent.hidden = open;
-        martContent.hidden = !open;
-        pokeMartButton.setAttribute('aria-expanded', String(open));
+        let confirmed = true;
 
-        if (open) {
-            closeButton.focus();
-        } else {
-            pokeMartButton.focus();
+        if (Object.keys(shoppingCart).length > 0 && !open) {
+            confirmed = confirm('Are you sure you want to close the item listing? Your cart will be cleared.');
+        };
+
+        if (confirmed) {
+            defaultContent.hidden = open;
+            martContent.hidden = !open;
+            pokeMartButton.setAttribute('aria-expanded', String(open));
+
+            if (open) {
+                closeButton.focus();
+            } else {
+                pokeMartButton.focus();
+            }
+
+            shoppingCart = {};
         }
+
+
     }
 
     pokeMartButton.addEventListener('click', function () {
@@ -82,6 +174,8 @@
     closeButton.addEventListener('click', function () {
         setMartOpen(false);
     });
+
+
 
     martContent.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
@@ -158,9 +252,19 @@ class MarketListing {
             costElement.textContent = `Cost: ${this.cost} coins`;
             descriptionWindow.appendChild(costElement);
 
+            const quantityElement = document.createElement('input');
+            quantityElement.type = 'number';
+            quantityElement.min = '1';
+            quantityElement.value = '1';
+            quantityElement.classList.add('poke-mart-quantity');
+            descriptionWindow.appendChild(quantityElement);
+
             const addToCartButton = document.createElement('button');
             addToCartButton.classList.add('poke-mart-button');
             addToCartButton.textContent = 'Add to Cart';
+            addToCartButton.addEventListener('click', () => {
+                this.cart(this.name, parseInt(quantityElement.value));
+            });
             descriptionWindow.appendChild(addToCartButton);
 
             const closeButton = document.createElement('button');
@@ -177,6 +281,17 @@ class MarketListing {
             document.getElementById('item-listing-window-mask').remove();
             document.getElementById('item-listing-description-window').remove();
         }
+    }
+
+    cart(itemName, quantity) {
+        // Implement the logic to add the item to the cart
+        if (!shoppingCart[itemName]) {
+            shoppingCart[itemName] = 0;
+        }
+
+        shoppingCart[itemName] += quantity;
+
+        alert(`Added ${quantity} ${itemName}(s) to the cart. Total: ${shoppingCart[itemName]}`);
     }
 }
 
@@ -195,10 +310,11 @@ let marketListings = [
     new MarketListing('Silph Scope', '/img/item_SilphScope.png', 'A device that allows the player to see and identify ghost-type Pokémon.', 400, false),
     new MarketListing('Switch', '/img/item_Switch.png', 'A device that allows the player to switch between different Pokémon in their party.', 200, false),
     new MarketListing('HM01 Cut', '/img/item_HM01Cut.png', 'A HM that allows Pokémon to cut down small trees.', 250, false),
-    new MarketListing ('HM02 Fly', '/img/item_HM02Fly.png', 'A HM that allows Pokémon to fly to previously visited locations.', 300, false),
+    new MarketListing('HM02 Fly', '/img/item_HM02Fly.png', 'A HM that allows Pokémon to fly to previously visited locations.', 300, false),
     new MarketListing('HM03 Surf', '/img/item_HM03Surf.png', 'A HM that allows Pokémon to surf across bodies of water.', 350, false),
     new MarketListing('HM04 Dig', '/img/item_HM04Dig.png', 'A HM that allows Pokémon to dig through the ground.', 400, false),
-]
+];
+
 
 marketListings.forEach(listing => {
     itemListings.appendChild(listing.render());

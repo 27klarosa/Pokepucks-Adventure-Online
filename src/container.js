@@ -14,6 +14,7 @@ import {
   createTokenRepository,
   createRbacRepository,
   createAuditRepository,
+  createSlammerRepository,
 } from '#repositories/index.js';
 import { createRbac } from '#authorization/rbac.js';
 import { createTokenService } from '#auth/tokens.js';
@@ -36,6 +37,7 @@ export async function createContainer({ config, logger }) {
   }
 
   const users = createUserRepository(db);
+  const slammers = createSlammerRepository(db);
   const identities = createIdentityRepository(db);
   const credentials = createLocalCredentialRepository(db);
   const challenges = createChallengeRepository(db);
@@ -117,6 +119,7 @@ export async function createContainer({ config, logger }) {
     formbarWsExampleUnsubscribe,
     entraProvider,
     slammerSprites,
+    slammers,
     io: null,
     jobs: null,
     ready: { value: false },

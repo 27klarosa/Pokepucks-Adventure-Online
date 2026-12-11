@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { ValidationError } from '#errors';
 
 const slammerData = JSON.parse(readFileSync(new URL('../slammers.json', import.meta.url), 'utf8'));
 
@@ -36,7 +37,20 @@ export function createWebController(container) {
         title: 'Teacher',
         socketEnabled: container.config.features.socketIo,
         players,
+        slammers: slammerData.slammers,
       });
-    }
+    },
+    async addSlammer(req, res) {
+      const { slammerName } = req.body;
+      const { userId } = req.params;
+
+      const isKnownSlammer = slammerData.slammers.some((slammer) => slammer.name === slammerName,);
+      if (!isKnownSlammer) {
+        throw new ValidationError(`Unknown slammer`);
+      }
+      
+      await container.slammers.insertSlammer(userId, slammerName);
+      res.redirect('/teacher');
+    },
   };
 }
