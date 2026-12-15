@@ -2,11 +2,11 @@
 const locations = [
   {
     name: "Pallet Town",
-    x: 73.3,
-    y: 17.1,
+    x: 73,
+    y: 20,
     completed: false, //red or green
-    unlocked: true, //for progression
     visible: true, //for if the player can see it on the map
+    unlocked: true, //for progression, hidden or TMs
     connection: [
       { to: "Viridian City", route: "Route 1" },
       { to: "Cinnabar Island", route: "Route 21" }, //need surf
@@ -22,7 +22,7 @@ const locations = [
     y: 16.9,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Pewter City", route: "Route 2" }, //need cut
       { to: "indigo plateau", route: "Route 22" }, //locked
@@ -44,7 +44,7 @@ const locations = [
     y: 17,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Mt. Moon", route: "Route 3" },
       { to: "Cerulean City", route: "Route 4" }, //need dig
@@ -63,7 +63,7 @@ const locations = [
     y: 40.3,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Cerulean City", route: "Route 4" },
       { to: "Pewter City", route: "Route 3" },
@@ -80,7 +80,7 @@ const locations = [
     y: 61,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Saffron City", route: "Route 5" },
       { to: "Lavender Town", route: "Route 9" },
@@ -118,11 +118,11 @@ const locations = [
   },
   {
     name: "Vermilion City",
-    x: 59.4,
-    y: 64,
+    x: 59,
+    y: 60,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Saffron City", route: "Route 6" },
       { to: "Blockade", route: "Route 11" }, //cut
@@ -149,7 +149,7 @@ const locations = [
     y: 87.6,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Saffron City", route: "Route 7" },
       { to: "Cerulean City", route: "Rock Tunnel" },
@@ -162,11 +162,11 @@ const locations = [
   },
   {
     name: "Celadon City",
-    x: 38.8,
-    y: 45.9,
+    x: 38,
+    y: 40,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Saffron City", route: "Route 8" },
       { to: "Fuchsia City", route: "Route 16" },
@@ -182,7 +182,7 @@ const locations = [
     y: 64.1,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Celadon City", route: "Route 8" },
       { to: "Vermillion City", route: "Route 6" },
@@ -203,8 +203,8 @@ const locations = [
   },
   {
     name: "Blockade",
-    x: 38.6,
-    y: 64.1,
+    x: 55,
+    y: 87,
     completed: false,
     visible: false,
     unlocked: false,
@@ -233,7 +233,7 @@ const locations = [
     y: 52.1,
     completed: false,
     visible: false,
-    unlocked: false,
+    unlocked: true,
     connection: [
       { to: "Celadon City", route: "Route 18" }, //bike or surf
       { to: "Blockade", route: "Route 15" }, //poke flute
@@ -262,8 +262,8 @@ const locations = [
   },
   {
     name: "Seafoam Islands",
-    x: 91.3,
-    y: 32.8,
+    x: 85,
+    y: 40,
     completed: false,
     visible: false,
     unlocked: false,
@@ -279,8 +279,8 @@ const locations = [
   },
   {
     name: "Cinnabar Island",
-    x: 95.6,
-    y: 17,
+    x: 85,
+    y: 27,
     completed: false,
     visible: false,
     unlocked: false,
@@ -331,10 +331,13 @@ const playerMarker = document.getElementById("player");
 playerMarker.style.top = player.currentLocation.x + "%";
 playerMarker.style.left = player.currentLocation.y + "%";
 
-
 //markers for each location
-const markers = locations.map((location, index) => {
-  const markerId = `map-marker-${index + 1}`;
+const mapLocations = locations.filter(
+  location => Number.isFinite(location.x) && Number.isFinite(location.y)
+);
+
+const markers = mapLocations.map((location, index) => {
+  const markerId = `map-marker-${index}`;
   let marker = document.getElementById(markerId);
 
   if (!marker) {
@@ -353,46 +356,29 @@ const markers = locations.map((location, index) => {
       playerMarker.style.top = location.x + "%";
       playerMarker.style.left = location.y + "%";
     }
-    else {
-      return
-    }
-
+    else { return }
   });
-
   return marker;
 });
 
 //loop through locations and update their visibility and marker styles based on the player's current location
 function updateMap() {
-  const currentIndex = locations.indexOf(player.currentLocation);
+  //get connections
+  const mapLocations = locations.filter(
+    location => Number.isFinite(location.x) && Number.isFinite(location.y)
+  );
 
-  for (let i = 0; i < locations.length; i++) {
-    const location = locations[i];
-    const marker = markers[i];
-    const nearby = Math.abs(i - currentIndex) <= 1;
+  const currentLocation = player.currentLocation;
 
-    location.visible = nearby;
-    marker.style.display = nearby ? "block" : "none";
+  //show connections for the current location, if connected then (visible) and can go to, else show tm required or hidden (unlocked)
 
-    if (location.completed) {
-      marker.style.background = "green";
-      marker.innerHTML = "✓";
 
-      if (i + 1 < locations.length) {
-        locations[i + 1].unlocked = true;
-      }
-    } else {
-      marker.style.background = "red";
-      marker.innerHTML = "!";
-    }
-  }
 }
 
 //click event listeners for markers
 markers.forEach((marker, index) => {
   marker.addEventListener("click", () => {
     //if the current player location is not completed, do not allow them to move to the next location
-
     if (!locations[index].unlocked) {
       alert("This location is not unlocked yet.");
       return;
@@ -402,6 +388,7 @@ markers.forEach((marker, index) => {
     playerMarker.style.top = locations[index].x + "%";
     playerMarker.style.left = locations[index].y + "%";
     document.getElementById("location-title").innerHTML = `<h2>${locations[index].name}</h2>`;
+
     updateMap();
   });
 });
