@@ -8,8 +8,8 @@ const locations = [
     unlocked: true, //for progression
     visible: true, //for if the player can see it on the map
     connection: [
-      { to: "Cinnabar Island", route: "Route 21" }, //need surf
       { to: "Viridian City", route: "Route 1" },
+      { to: "Cinnabar Island", route: "Route 21" }, //need surf
     ]
   },
   {
@@ -25,7 +25,7 @@ const locations = [
     unlocked: false,
     connection: [
       { to: "Pewter City", route: "Route 2" }, //need cut
-      { to: "Viridian Forest", route: "Route 2" },
+      { to: "indigo plateau", route: "Route 22" }, //locked
     ]
   },
   {
@@ -35,12 +35,8 @@ const locations = [
   },
   {
     name: "Viridian Forest",
-    x: 37.5,
-    y: 17.1,
-    completed: false,
-    visible: false,
-    unlocked: false,
-    //dig to diglets cave, then vermillion city
+    time: 10,
+    //dig to diglets cave, idk if this should be location or route
   },
   {
     name: "Pewter City",
@@ -52,6 +48,8 @@ const locations = [
     connection: [
       { to: "Mt. Moon", route: "Route 3" },
       { to: "Cerulean City", route: "Route 4" }, //need dig
+      { to: "Viridian City", route: "Virdian Forest" },
+      { to: "Viridian City", route: "Route 2" } //need cut
     ]
   },
   {
@@ -85,9 +83,10 @@ const locations = [
     unlocked: false,
     connection: [
       { to: "Saffron City", route: "Route 5" },
-      { to: "Rock Tunnel", route: "Route 9", "Route 10" },
-      { to: "Bill's House", route: "Route 24", "Route 25" },
-      { to: "mt. moon", route: "Route 4" },
+      { to: "Lavender Town", route: "Route 9" },
+      { to: "Bill's House", route: "Route 24" },
+      { to: "Mt. Moon", route: "Route 4" },
+      { to: "Pewter City", route: "Route 4" }, //need dig
     ]
   },
   {
@@ -106,7 +105,7 @@ const locations = [
     visible: false,
     unlocked: false,
     connection: [
-      { to: "Cerulaen city", route: "Route 25", "Route 24" },
+      { to: "Cerulean City", route: "Route 25" },
     ]
   },
   {
@@ -124,12 +123,10 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
-    //cut to route 11
     connection: [
       { to: "Saffron City", route: "Route 6" },
-      //fix later
-      { to: "viridian forest", route: "diglet's cave" },
       { to: "Blockade", route: "Route 11" }, //cut
+      // { to: "Viridian Forest", route: "Diglet's Cave" }, //dig
     ]
   },
   {
@@ -144,11 +141,7 @@ const locations = [
   },
   {
     name: "Rock Tunnel",
-    x: 25,
-    y: 87.5,
-    completed: false,
-    visible: false,
-    unlocked: false,
+    time: 10,
   },
   {
     name: "Lavender Town",
@@ -157,6 +150,11 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    connection: [
+      { to: "Saffron City", route: "Route 7" },
+      { to: "Cerulean City", route: "Rock Tunnel" },
+      { to: "blockade", route: "Route 12" },
+    ]
   },
   {
     name: "Route 8",
@@ -171,7 +169,7 @@ const locations = [
     unlocked: false,
     connection: [
       { to: "Saffron City", route: "Route 8" },
-      { to: "Bill's House", route: "Route 24" },
+      { to: "Fuchsia City", route: "Route 16" },
     ]
   },
   {
@@ -185,6 +183,12 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    connection: [
+      { to: "Celadon City", route: "Route 8" },
+      { to: "Vermillion City", route: "Route 6" },
+      { to: "Lavender Town", route: "Route 7" },
+      { to: "Cerulean City", route: "Route 5" }
+    ]
   },
   {
     name: "Route 11",
@@ -196,6 +200,20 @@ const locations = [
     name: "Route 12",
     time: 10,
     //pokeflute to route 13
+  },
+  {
+    name: "Blockade",
+    x: 38.6,
+    y: 64.1,
+    completed: false,
+    visible: false,
+    unlocked: false,
+    connection: [
+      { to: "Vermilion City", route: "Route 11" },
+      { to: "Lavender Town", route: "Route 12" },
+      { to: "Fuchsia City", route: "Route 13" }
+    ]
+    //need pokeflute, but can go back?
   },
   {
     name: "Route 13",
@@ -216,6 +234,12 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    connection: [
+      { to: "Celadon City", route: "Route 18" }, //bike or surf
+      { to: "Blockade", route: "Route 15" }, //poke flute
+      { to: "Cinnabar Island", route: "Route 19" }, //surf
+      { to: "Seafoam Islands", route: "Route 19" } //surf
+    ]
   },
   {
     name: "Route 16",
@@ -243,6 +267,10 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    connection: [
+      { to: "Fuchsia City", route: "Route 20" }, //surf
+      { to: "Cinnabar Island", route: "Route 20" }, //surf
+    ]
   },
   {
     name: "Route 20",
@@ -256,6 +284,11 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    connection: [
+      { to: "Fuchsia City", route: "Route 20" }, //surf
+      { to: "Seafoam Islands", route: "Route 20" }, //surf
+      { to: "Pallet town", route: "Route 21" }, //surf
+    ]
   },
   {
     name: "Route 21",
@@ -274,11 +307,7 @@ const locations = [
   },
   {
     name: "Victory Road",
-    x: 37,
-    y: 5.7,
-    completed: false,
-    visible: false,
-    unlocked: false,
+    time: 10,
   },
   {
     name: "Indigo Plateau",
@@ -287,6 +316,9 @@ const locations = [
     completed: false,
     visible: false,
     unlocked: false,
+    connection: [
+      { to: "Viridian city", route: "Victory Road" },
+    ],
   },
 ];
 
