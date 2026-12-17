@@ -24,8 +24,10 @@ const locations = [
     visible: false,
     unlocked: true,
     connection: [
-      { to: "Pewter City", route: "Route 2" }, //need cut
-      { to: "indigo plateau", route: "Route 22" }, //locked
+      // { to: "Pewter City", route: "Route 2" }, //need cut
+      { to: "Pewter City", route: "Route 2" },
+      { to: "Indigo Plateau", route: "Route 22" }, //locked
+      { to: "Pallet Town", route: "Route 1" },
     ]
   },
   {
@@ -47,9 +49,8 @@ const locations = [
     unlocked: true,
     connection: [
       { to: "Mt. Moon", route: "Route 3" },
-      { to: "Cerulean City", route: "Route 4" }, //need dig
-      { to: "Viridian City", route: "Virdian Forest" },
-      { to: "Viridian City", route: "Route 2" } //need cut
+      //{ to: "Cerulean City", route: "Route 4" }, //need dig
+      { to: "Viridian City", route: "Viridian Forest" },
     ]
   },
   {
@@ -86,7 +87,7 @@ const locations = [
       { to: "Lavender Town", route: "Route 9" },
       { to: "Bill's House", route: "Route 24" },
       { to: "Mt. Moon", route: "Route 4" },
-      { to: "Pewter City", route: "Route 4" }, //need dig
+      //{ to: "Pewter City", route: "Route 4" }, //need dig
     ]
   },
   {
@@ -98,9 +99,9 @@ const locations = [
     time: 10,
   },
   {
-    name: "Bill's house",
+    name: "Bill's House",
     x: 1,
-    Y: 1,
+    y: 1,
     completed: false,
     visible: false,
     unlocked: false,
@@ -153,7 +154,7 @@ const locations = [
     connection: [
       { to: "Saffron City", route: "Route 7" },
       { to: "Cerulean City", route: "Rock Tunnel" },
-      { to: "blockade", route: "Route 12" },
+      { to: "Blockade", route: "Route 12" },
     ]
   },
   {
@@ -185,7 +186,7 @@ const locations = [
     unlocked: true,
     connection: [
       { to: "Celadon City", route: "Route 8" },
-      { to: "Vermillion City", route: "Route 6" },
+      { to: "Vermilion City", route: "Route 6" },
       { to: "Lavender Town", route: "Route 7" },
       { to: "Cerulean City", route: "Route 5" }
     ]
@@ -193,7 +194,7 @@ const locations = [
   {
     name: "Route 11",
     time: 10,
-    //cut to vermillion city
+    //cut to vermilion city
     //pokeflute to route 13
   },
   {
@@ -325,6 +326,9 @@ const locations = [
 //player object
 let player = {
   currentLocation: locations[0],
+  tms: [],
+  items: [],
+  badges: [],
 };
 
 const playerMarker = document.getElementById("player");
@@ -349,45 +353,77 @@ const markers = mapLocations.map((location, index) => {
 
   marker.style.top = location.x + "%";
   marker.style.left = location.y + "%";
-  marker.addEventListener("click", () => {
-    console.log(location.name + " clicked");
-    if (location.unlocked) {
-      player.currentLocation = location;
-      playerMarker.style.top = location.x + "%";
-      playerMarker.style.left = location.y + "%";
-    }
-    else { return }
-  });
   return marker;
 });
 
 //loop through locations and update their visibility and marker styles based on the player's current location
 function updateMap() {
-  //get connections
+  const currentLocation = player.currentLocation;
+  const currentConnections = currentLocation.connection || [];
   const mapLocations = locations.filter(
     location => Number.isFinite(location.x) && Number.isFinite(location.y)
   );
 
-  const currentLocation = player.currentLocation;
+  mapLocations.forEach((location, index) => {
+    const marker = markers[index];
+    const isCurrent = location === currentLocation;
+    const isConnected = currentConnections.some(
+      connection => connection.to === location.name
+    );
 
-  //show connections for the current location, if connected then (visible) and can go to, else show tm required or hidden (unlocked)
+    //Only show current and connected locations
+    location.visible = isCurrent || isConnected;
 
+    marker.style.visibility = location.visible
+      ? "visible"
+      : "hidden";
 
+    //Completion colors
+    marker.style.backgroundColor = location.completed
+      ? "green"
+      : "red";
+
+    //Prevent travel to inaccessible locations
+    marker.disabled = !isConnected || !location.unlocked;
+
+    marker.title = location.name;
+  });
 }
 
 //click event listeners for markers
-markers.forEach((marker, index) => {
+mapLocations.forEach((location, index) => {
+  const marker = markers[index];
+
   marker.addEventListener("click", () => {
-    //if the current player location is not completed, do not allow them to move to the next location
-    if (!locations[index].unlocked) {
-      alert("This location is not unlocked yet.");
+    const currentLocation = player.currentLocation;
+
+    const connection = currentLocation.connection.find(
+      connection => connection.to === location.name
+    );
+
+    //Check if connected
+    if (!connection) {
       return;
     }
 
-    player.currentLocation = locations[index];
-    playerMarker.style.top = locations[index].x + "%";
-    playerMarker.style.left = locations[index].y + "%";
-    document.getElementById("location-title").innerHTML = `<h2>${locations[index].name}</h2>`;
+    //Check if unlocked
+    if (!location.unlocked) {
+      return;
+    }
+
+    //Check if current location is completed
+    if (!currentLocation.completed) {
+      alert("Complete your current location first.");
+      return;
+    }
+
+    //Move player
+    player.currentLocation = location;
+
+    playerMarker.style.top = location.x + "%";
+    playerMarker.style.left = location.y + "%";
+
+    document.getElementById("location-title").textContent = location.name;
 
     updateMap();
   });
@@ -400,5 +436,3 @@ document.addEventListener("keydown", (event) => {
     updateMap();
   }
 });
-
-updateMap();
