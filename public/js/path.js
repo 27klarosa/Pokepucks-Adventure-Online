@@ -25,9 +25,9 @@ const locations = [
     unlocked: true,
     connection: [
       // { to: "Pewter City", route: "Route 2" }, //need cut
-      { to: "Pewter City", route: "Route 2" },
       { to: "Indigo Plateau", route: "Route 22" }, //locked
       { to: "Pallet Town", route: "Route 1" },
+      { to: "Pewter City", route: "Route 2" },
     ]
   },
   {
@@ -372,19 +372,23 @@ function updateMap() {
     );
 
     //Only show current and connected locations
-    location.visible = isCurrent || isConnected;
+     location.visible = isCurrent || isConnected;
 
     marker.style.visibility = location.visible
       ? "visible"
       : "hidden";
 
-    //Completion colors
+    //Update completion colors
     marker.style.backgroundColor = location.completed
       ? "green"
       : "red";
 
-    //Prevent travel to inaccessible locations
-    marker.disabled = !isConnected || !location.unlocked;
+    //Update locked appearance
+    marker.style.opacity = location.unlocked ? "1" : "0.5";
+
+    marker.style.cursor = location.unlocked
+      ? "pointer"
+      : "not-allowed";
 
     marker.title = location.name;
   });
@@ -397,21 +401,25 @@ mapLocations.forEach((location, index) => {
   marker.addEventListener("click", () => {
     const currentLocation = player.currentLocation;
 
+    //Ignore clicking your current location
+    if (location === currentLocation) {
+      return;
+    }
+
     const connection = currentLocation.connection.find(
       connection => connection.to === location.name
     );
 
-    //Check if connected
     if (!connection) {
+      alert("There is no route to this location.");
       return;
     }
 
-    //Check if unlocked
     if (!location.unlocked) {
+      alert("This location is not unlocked yet.");
       return;
     }
 
-    //Check if current location is completed
     if (!currentLocation.completed) {
       alert("Complete your current location first.");
       return;
@@ -423,7 +431,8 @@ mapLocations.forEach((location, index) => {
     playerMarker.style.top = location.x + "%";
     playerMarker.style.left = location.y + "%";
 
-    document.getElementById("location-title").textContent = location.name;
+    document.getElementById("location-title").textContent =
+      location.name;
 
     updateMap();
   });
@@ -433,6 +442,9 @@ mapLocations.forEach((location, index) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "c") {
     player.currentLocation.completed = true;
+    const marker = document.getElementById(`map-marker-${locations.indexOf(player.currentLocation)}`);
+    marker.textContent = "✔";
     updateMap();
   }
 });
+updateMap();
